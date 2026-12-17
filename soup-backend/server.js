@@ -14,8 +14,6 @@ const productRoutes = require('./routes/productRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 
-connectDB();
-
 const app = express();
 
 app.use(
@@ -27,6 +25,17 @@ app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+connectDB().catch(() => {});
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(500).json({ message: 'Database connection failed' });
+  }
+});
 
 app.get('/', (req, res) => {
   res.json({ message: 'Souq API is running' });
