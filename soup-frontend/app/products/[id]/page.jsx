@@ -1,14 +1,12 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
-
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { FALLBACK_PRODUCT_IMAGE, resolveProductImage } from '@/lib/media';
 
-export default function ProductDetailsPage() {
+function ProductDetailsContent() {
   const params = useParams();
   const productId = params?.id;
 
@@ -199,5 +197,21 @@ export default function ProductDetailsPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function ProductDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main dir="rtl" className="min-h-screen bg-slate-50 p-6">
+          <div className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-600">
+            جاري تحميل تفاصيل المنتج...
+          </div>
+        </main>
+      }
+    >
+      <ProductDetailsContent />
+    </Suspense>
   );
 }
